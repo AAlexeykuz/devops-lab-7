@@ -38,7 +38,7 @@ jobs:
               run: |
                   pip install pdm
                   pdm install
-                  pip install pytest httpx
+                  pdm add --dev pytest httpx
 
             - name: Run tests
               env:
@@ -50,4 +50,4 @@ jobs:
                   DB_PASSWORD: postgres
                   DB_PORT: 5432
                   DB_NAME: postgres
-              run: pytest tests
+              run: pdm run pytest tests
