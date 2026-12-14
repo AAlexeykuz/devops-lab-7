@@ -50,4 +50,6 @@ jobs:
                   DB_PASSWORD: postgres
                   DB_PORT: 5432
                   DB_NAME: postgres
-              run: pdm run pytest tests
+              run: |
+                  - pdm run python -m user_backend.db.initdb
+                  - pdm run pytest tests
