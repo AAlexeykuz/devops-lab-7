@@ -40,7 +40,7 @@ jobs:
                   pdm install
                   pip install pytest httpx
 
-            - name: Run regression tests
+            - name: Run tests
               env:
                   PYTHONPATH: src
                   SERVER_ADDR: 0.0.0.0
