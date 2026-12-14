@@ -12,21 +12,20 @@ router = APIRouter()
 @router.get(
     "/{user_id}",
     response_model=UserInfo,
-    responses={404: {"detail": "User not found"}}
+    responses={404: {"detail": "User not found"}},
 )
 async def get_user(user_id: int):
     q = select(User).where(User.id == user_id)
 
     with Database() as db:
-        user = db.execute(q).first()
+        user = db.scalars(q).first()
         if user is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+            )
 
         return UserInfo(
-            id=user.id,
-            name=user.name,
-            age=user.age,
-            male=user.male
+            id=user.id, name=user.name, age=user.age, male=user.male
         )
 
 
@@ -36,13 +35,12 @@ async def get_users():
 
     users = []
     with Database() as db:
-        for user in db.execute(q).all():
-            users.append(UserInfo(
-                id=user.id,
-                name=user.name,
-                age=user.age,
-                male=user.male
-            ))
+        for user in db.scalars(q).all():
+            users.append(
+                UserInfo(
+                    id=user.id, name=user.name, age=user.age, male=user.male
+                )
+            )
 
     return users
 
@@ -66,15 +64,17 @@ async def create_user(data: CreateUser):
 @router.put(
     "/{user_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={404: {"detail": "User not found"}}
+    responses={404: {"detail": "User not found"}},
 )
 async def update_user(user_id: int, data: UpdateUser):
     q = select(User).where(User.id == user_id)
 
     with Database() as db:
-        user = db.execute(q).first()
+        user = db.scalars(q).first()
         if user is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+            )
 
         if data.name is not None:
             user.name = data.name
@@ -89,7 +89,7 @@ async def update_user(user_id: int, data: UpdateUser):
 @router.delete(
     "",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses={404: {"detail": "User not found"}}
+    responses={404: {"detail": "User not found"}},
 )
 async def delete_user(user_id: int):
     q = select(User).where(User.id == user_id)
@@ -97,7 +97,9 @@ async def delete_user(user_id: int):
     with Database() as db:
         user = db.scalars(q).first()
         if user is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+            )
 
         db.delete(user)
         db.commit()
