@@ -1,4 +1,6 @@
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from user_backend.__main__ import app
 from user_backend.db.session import engine
@@ -25,13 +27,29 @@ users = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def reset_user_table():
+    with Session(engine) as db:
+        db.execute(text('TRUNCATE TABLE "user" RESTART IDENTITY CASCADE'))
+        db.add_all(
+            [
+                User(
+                    name=users[0]["name"],
+                    age=users[0]["age"],
+                    male=users[0]["male"],
+                ),
+                User(
+                    name=users[1]["name"],
+                    age=users[1]["age"],
+                    male=users[1]["male"],
+                ),
+            ]
+        )
+        db.commit()
+
+
 def test_get_existed_user():
     """Получение существующего пользователя по ID"""
-    with Session(engine) as db:
-        if db.get(User, users[0]["id"]) is None:
-            db.add(User(**users[0]))
-            db.commit()
-
     response = client.get(f"{PREFIX}/{users[0]['id']}")
     assert response.status_code == 200
     assert response.json() == users[0]
