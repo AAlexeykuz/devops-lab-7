@@ -1,5 +1,8 @@
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 from user_backend.__main__ import app
+from user_backend.db.session import engine
+from user_backend.models.user import User
 
 client = TestClient(app)
 
@@ -24,6 +27,11 @@ users = [
 
 def test_get_existed_user():
     """Получение существующего пользователя по ID"""
+    with Session(engine) as db:
+        if db.get(User, users[0]["id"]) is None:
+            db.add(User(**users[0]))
+            db.commit()
+
     response = client.get(f"{PREFIX}/{users[0]['id']}")
     assert response.status_code == 200
     assert response.json() == users[0]
