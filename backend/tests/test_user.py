@@ -4,7 +4,7 @@ from user_backend.__main__ import app
 client = TestClient(app)
 
 # Set this to the router prefix mounted in your app (e.g. "/api/v1/user" or "/user")
-PREFIX = "/api/v1/user"
+PREFIX = "/api/v1/users"
 
 users = [
     {
