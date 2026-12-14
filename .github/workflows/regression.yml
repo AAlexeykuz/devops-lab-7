@@ -6,7 +6,7 @@ on:
             - main
 
 jobs:
-    regression:
+    test:
         runs-on: ubuntu-latest
         defaults:
             run:
@@ -38,7 +38,7 @@ jobs:
               run: |
                   pip install pdm
                   pdm install
-                  pip install pytest httpx
+                  pdm add --dev pytest httpx
 
             - name: Run regression tests
               env:
@@ -50,4 +50,6 @@ jobs:
                   DB_PASSWORD: postgres
                   DB_PORT: 5432
                   DB_NAME: postgres
-              run: pytest tests/test.py
+              run: |
+                  pdm run python -c "import user_backend.models.user; from user_backend.db.initdb import initdb; initdb()"
+                  pdm run pytest tests/test_user.py

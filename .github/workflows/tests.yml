@@ -1,4 +1,4 @@
-name: Regression
+name: Full tests
 
 on:
     push:
@@ -6,7 +6,7 @@ on:
             - main
 
 jobs:
-    tests:
+    ci:
         runs-on: ubuntu-latest
         defaults:
             run:
